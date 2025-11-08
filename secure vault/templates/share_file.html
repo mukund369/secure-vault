@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Secure Vault - Share File{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="mb-0">
+                    <i class="fas fa-share-alt me-2"></i>Share File
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h4>File Details</h4>
+                    <p><strong>Filename:</strong> {{ file.filename }}</p>
+                    <p><strong>Upload Date:</strong> {{ file.upload_date.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                    <p><strong>Size:</strong> 
+                        {% if file.file_size %}
+                            {{ (file.file_size / 1024)|round(1) }} KB
+                        {% else %}
+                            Unknown
+                        {% endif %}
+                    </p>
+                </div>
+                
+                <form method="POST" action="{{ url_for('share_file', file_id=file.id) }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="form-group mb-3">
+                        <div class="form-check">
+                            {{ form.is_public(class="form-check-input") }}
+                            {{ form.is_public.label(class="form-check-label") }}
+                        </div>
+                        <small class="form-text text-muted">If checked, all users will be able to access this file.</small>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        {{ form.users.label(class="form-label") }}
+                        {{ form.users(class="form-select", size=10, multiple=True) }}
+                        <small class="form-text text-muted">Hold Ctrl (or Cmd on Mac) to select multiple users.</small>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary me-md-2">Cancel</a>
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

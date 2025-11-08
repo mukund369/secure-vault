@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}Secure Vault - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h2 class="mb-0">
+                    <i class="fas fa-user-shield me-2"></i>Admin Dashboard
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h4>Welcome, {{ current_user.username }}!</h4>
+                        <p>Manage users, approve registrations, and monitor system activity.</p>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <a href="{{ url_for('audit_logs') }}" class="btn btn-primary">
+                            <i class="fas fa-history me-2"></i>View Audit Logs
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pending Approvals -->
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h3 class="mb-0">
+                    <i class="fas fa-user-clock me-2"></i>Pending Approvals
+                </h3>
+            </div>
+            <div class="card-body">
+                {% if pending_users %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Registration Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in pending_users %}
+                                <tr>
+                                    <td>{{ user.username }}</td>
+                                    <td>{{ user.email }}</td>
+                                    <td>{{ user.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <form method="POST" action="{{ url_for('approve_user', user_id=user.id) }}" style="display: inline;">
+                                                <button type="submit" class="btn btn-sm btn-success me-1">
+                                                    <i class="fas fa-check me-1"></i>Approve
+                                                </button>
+                                            </form>
+                                            <form method="POST" action="{{ url_for('delete_user', user_id=user.id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this user? This action cannot be undone.');">
+                                                <button type="submit" class="btn btn-sm btn-danger">
+                                                    <i class="fas fa-trash-alt me-1"></i>Delete
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        No pending user approvals at this time.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- All Files -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-file-alt me-2"></i>All Files
+                </h3>
+            </div>
+            <div class="card-body">
+                {% if all_files %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Filename</th>
+                                    <th>Owner</th>
+                                    <th>Upload Date</th>
+                                    <th>Size</th>
+                                    <th>Sharing</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for file in all_files %}
+                                <tr>
+                                    <td>
+                                        <i class="fas fa-file me-2"></i>{{ file.filename }}
+                                    </td>
+                                    <td>{{ file.owner.username }}</td>
+                                    <td>{{ file.upload_date.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                    <td>
+                                        {% if file.file_size %}
+                                            {{ (file.file_size / 1024)|round(1) }} KB
+                                        {% else %}
+                                            Unknown
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if file.is_public %}
+                                            <span class="badge bg-success">Public</span>
+                                        {% else %}
+                                            {% set share_count = file.shares|length %}
+                                            {% if share_count > 0 %}
+                                                <span class="badge bg-info">Shared with {{ share_count }} user{% if share_count > 1 %}s{% endif %}</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Private</span>
+                                            {% endif %}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ url_for('download_file', file_id=file.id) }}" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-download me-1"></i>Download
+                                            </a>
+                                            <a href="{{ url_for('share_file', file_id=file.id) }}" class="btn btn-sm btn-info">
+                                                <i class="fas fa-share-alt me-1"></i>Share
+                                            </a>
+                                            <a href="{{ url_for('delete_file', file_id=file.id) }}" class="btn btn-sm btn-danger" 
+                                               onclick="return confirm('Are you sure you want to delete this file? This action cannot be undone.');">
+                                                <i class="fas fa-trash-alt me-1"></i>Delete
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        No files in the system yet.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- All Users -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-users me-2"></i>All Users
+                </h3>
+            </div>
+            <div class="card-body">
+                {% if all_users %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>Registration Date</th>
+                                    <th>Files</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in all_users %}
+                                <tr>
+                                    <td>{{ user.username }}</td>
+                                    <td>{{ user.email }}</td>
+                                    <td>
+                                        {% if user.is_approved %}
+                                            <span class="badge bg-success">Approved</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ user.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                    <td>{{ user.files|length }}</td>
+                                    <td>
+                                        <form method="POST" action="{{ url_for('delete_user', user_id=user.id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this user and all their files? This action cannot be undone.');">
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                <i class="fas fa-trash-alt me-1"></i>Delete
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{{ url_for('reset_otp', user_id=user.id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to reset OTP for this user? They will need to set it up again.');">
+                                            <button type="submit" class="btn btn-sm btn-warning">
+                                                <i class="fas fa-key me-1"></i>Reset OTP
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        No users in the system yet.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

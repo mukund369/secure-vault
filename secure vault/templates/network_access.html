@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Network Access{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Network Access Information</h1>
+    
+    <div class="section">
+        <h2>Available URLs</h2>
+        <p>You can access the application using any of these URLs:</p>
+        <ul class="url-list">
+            {% for url in urls %}
+            <li>
+                <a href="{{ url }}" class="url-link">{{ url }}</a>
+                <button class="copy-button" onclick="copyToClipboard('{{ url }}')">Copy</button>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>Important Notes</h2>
+        <ul>
+            <li>Make sure you're connected to the same network as the server.</li>
+            <li>The application must be running on the server for these URLs to work.</li>
+            <li>For security reasons, only share these URLs with trusted users.</li>
+        </ul>
+    </div>
+</div>
+
+<style>
+    .container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .section {
+        margin-bottom: 30px;
+        padding: 20px;
+        background-color: #f5f5f5;
+        border-radius: 5px;
+    }
+    .url-list {
+        list-style: none;
+        padding: 0;
+    }
+    .url-list li {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    .url-link {
+        flex-grow: 1;
+        margin-right: 10px;
+        padding: 5px 10px;
+        background-color: white;
+        border-radius: 3px;
+        text-decoration: none;
+        color: #007bff;
+    }
+    .copy-button {
+        padding: 5px 15px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+    }
+    .copy-button:hover {
+        background-color: #0056b3;
+    }
+</style>
+
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        alert('URL copied to clipboard!');
+    }).catch(function(err) {
+        console.error('Failed to copy text: ', err);
+    });
+}
+</script>
+{% endblock %} 

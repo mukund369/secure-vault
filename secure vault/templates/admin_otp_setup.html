@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin OTP Setup - Secure Vault</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background-color: #343a40;
+            color: white;
+            font-weight: bold;
+            border-radius: 10px 10px 0 0;
+        }
+        .qr-container {
+            text-align: center;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 300px;
+        }
+        .qr-code {
+            padding: 10px;
+            border: 1px solid #ddd;
+            display: inline-block;
+            background-color: white;
+        }
+        .secret-key {
+            font-family: monospace;
+            padding: 10px;
+            background-color: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 10px 0;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="text-center mb-0">Admin OTP Setup</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Admin Account Information:</strong>
+                            <ul class="mb-0">
+                                <li><strong>Username:</strong> {{ admin_username }}</li>
+                                <li><strong>Email:</strong> {{ admin_email }}</li>
+                            </ul>
+                        </div>
+
+                        <h3 class="text-center mt-4">Scan this QR code with your authenticator app</h3>
+                        <div class="qr-container">
+                            <div class="qr-code">
+                                <img src="data:image/png;base64,{{ qr_code }}" alt="QR Code" class="img-fluid">
+                            </div>
+                        </div>
+
+                        <h4 class="text-center mt-4">Or enter this secret key manually:</h4>
+                        <div class="secret-key text-center">
+                            {{ otp_secret }}
+                        </div>
+
+                        <div class="alert alert-warning mt-4">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Important:</strong> After scanning the QR code or entering the secret key, your authenticator app will generate a 6-digit code that changes every 30 seconds. You'll need this code every time you log in.
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <a href="http://127.0.0.1:5000/login" class="btn btn-primary">
+                                <i class="fas fa-sign-in-alt me-2"></i>Go to Login Page
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h3 class="mb-0">Recommended Authenticator Apps</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fab fa-google fa-3x mb-3 text-primary"></i>
+                                        <h5>Google Authenticator</h5>
+                                        <p class="small">Available for iOS and Android</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-shield-alt fa-3x mb-3 text-primary"></i>
+                                        <h5>Authy</h5>
+                                        <p class="small">Available for iOS, Android, and Desktop</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fab fa-microsoft fa-3x mb-3 text-primary"></i>
+                                        <h5>Microsoft Authenticator</h5>
+                                        <p class="small">Available for iOS and Android</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> 

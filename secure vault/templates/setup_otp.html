@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Secure Vault - Setup 2FA{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="text-center mb-0">Set Up Two-Factor Authentication</h2>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Important:</strong> You must set up two-factor authentication to use Secure Vault. This adds an extra layer of security to your account.
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 text-center">
+                        <h4>1. Scan QR Code</h4>
+                        <p>Scan this QR code with your authenticator app (Google Authenticator, Authy, etc.)</p>
+                        <div class="qr-code-container mb-3">
+                            <img src="data:image/png;base64,{{ qr_code|b64encode }}" alt="QR Code" class="img-fluid border p-2">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h4>2. Manual Setup</h4>
+                        <p>If you can't scan the QR code, enter this key manually in your authenticator app:</p>
+                        
+                        <div class="input-group mb-3">
+                            <input type="text" class="form-control" value="{{ otp_secret }}" id="otpSecret" readonly>
+                            <button class="btn btn-outline-secondary" type="button" onclick="copySecret()">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                        
+                        <h4 class="mt-4">3. Verify Setup</h4>
+                        <p>Enter the 6-digit code from your authenticator app to verify setup:</p>
+                        
+                        <form method="POST" action="{{ url_for('verify_otp') }}">
+                            <div class="mb-3">
+                                <input type="text" class="form-control text-center" name="otp_code" 
+                                       autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="6" required>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-check me-2"></i>Verify and Continue
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <h4>Recommended Authenticator Apps:</h4>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fab fa-google fa-2x mb-2 text-primary"></i>
+                                    <h5>Google Authenticator</h5>
+                                    <p class="small">Available for iOS and Android</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-shield-alt fa-2x mb-2 text-primary"></i>
+                                    <h5>Authy</h5>
+                                    <p class="small">Available for iOS, Android, and Desktop</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-key fa-2x mb-2 text-primary"></i>
+                                    <h5>Microsoft Authenticator</h5>
+                                    <p class="small">Available for iOS and Android</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function copySecret() {
+        var secretField = document.getElementById("otpSecret");
+        secretField.select();
+        document.execCommand("copy");
+        alert("Secret key copied to clipboard!");
+    }
+</script>
+{% endblock %} 

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Secure Vault - Upload File{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="mb-0">
+                    <i class="fas fa-upload me-2"></i>Upload File
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Files uploaded to Secure Vault are encrypted using AES-256 encryption. Only you will be able to access and decrypt these files.
+                </div>
+                
+                <form method="POST" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        {{ form.file.label(class="form-label") }}
+                        {{ form.file(class="form-control") }}
+                        <div class="form-text">
+                            Allowed file types: txt, pdf, doc, docx, xls, xlsx, jpg, jpeg, png, zip
+                        </div>
+                        {% if form.file.errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.file.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h4>Sharing Options</h4>
+                        <div class="form-check mb-2">
+                            {{ form.is_public(class="form-check-input") }}
+                            {{ form.is_public.label(class="form-check-label") }}
+                            <div class="form-text">
+                                If checked, all users will be able to access this file.
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.share_with.label(class="form-label") }}
+                            {{ form.share_with(class="form-select", size=5, multiple=True) }}
+                            <div class="form-text">
+                                Hold Ctrl (or Cmd on Mac) to select multiple users.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary me-md-2">Cancel</a>
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-shield-alt me-2"></i>Security Information
+                </h3>
+            </div>
+            <div class="card-body">
+                <h5>How Your Files Are Protected:</h5>
+                <ul>
+                    <li><strong>Encryption:</strong> All files are encrypted using AES-256, a military-grade encryption algorithm.</li>
+                    <li><strong>User-Specific Keys:</strong> Your files are encrypted with keys derived from your user ID, ensuring only you can access them.</li>
+                    <li><strong>Secure Storage:</strong> Encrypted files are stored securely and cannot be accessed without proper authentication.</li>
+                    <li><strong>Audit Logging:</strong> All file access is logged for security monitoring.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

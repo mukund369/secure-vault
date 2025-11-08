@@ -1,0 +1,441 @@
+{% extends "base.html" %}
+
+{% block title %}Secure Vault - File Encryption/Decryption{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Operation Toggle Styling - Make it a primary button instead of toggle */
+    .operation-btn {
+        width: 48%;
+        padding: 14px 16px;
+        font-size: 1.1rem;
+        font-weight: 500;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+        margin-bottom: 20px;
+    }
+    .operation-btn.active {
+        background-color: #007bff;
+        color: white;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+    .operation-btn:not(.active) {
+        background-color: #f8f9fa;
+        color: #495057;
+        border: 1px solid #ced4da;
+    }
+    .operation-btn:hover:not(.active) {
+        background-color: #e9ecef;
+    }
+    
+    /* Other styles remain the same */
+    .file-crypto-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    /* Hide the radio buttons */
+    .operation-hidden {
+        display: none;
+    }
+    
+    .file-upload-area {
+        border: 2px dashed #ccc;
+        border-radius: 10px;
+        padding: 30px;
+        text-align: center;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    .file-upload-area:hover, .file-upload-area.dragover {
+        border-color: #007bff;
+        background-color: rgba(0, 123, 255, 0.05);
+    }
+    .file-upload-area i {
+        font-size: 48px;
+        color: #007bff;
+        margin-bottom: 15px;
+    }
+    .file-upload-area h4 {
+        margin-bottom: 15px;
+    }
+    .file-upload-area p {
+        color: #666;
+    }
+    .custom-file-input {
+        display: none;
+    }
+    .selected-file {
+        margin-top: 15px;
+        padding: 10px;
+        background-color: #f8f9fa;
+        border-radius: 5px;
+        display: none;
+    }
+    .password-input {
+        position: relative;
+    }
+    .password-input .toggle-password {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #6c757d;
+    }
+    .btn-process {
+        padding: 14px 30px;
+        font-size: 1.1rem;
+        font-weight: 500;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        background-color: #007bff;
+        border-color: #007bff;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        position: relative;
+    }
+    .btn-process:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        background-color: #0069d9;
+    }
+    .btn-process:disabled {
+        background-color: #6c757d;
+        border-color: #6c757d;
+        transform: none;
+        cursor: not-allowed;
+        opacity: 0.8;
+    }
+    .btn-process .spinner {
+        display: none;
+        margin-right: 8px;
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    .btn-process.processing .spinner {
+        display: inline-block;
+    }
+    .security-card {
+        border-left: 4px solid #28a745;
+    }
+    .security-card .card-header {
+        background-color: #f8f9fa;
+        color: #343a40;
+        border-bottom: 1px solid #eee;
+    }
+    .security-item {
+        margin-bottom: 12px;
+        display: flex;
+        align-items: flex-start;
+    }
+    .security-item i {
+        color: #28a745;
+        margin-right: 10px;
+        margin-top: 4px;
+    }
+    
+    @media (max-width: 768px) {
+        .file-upload-area {
+            padding: 20px;
+        }
+        .file-upload-area i {
+            font-size: 36px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="file-crypto-container">
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header d-flex align-items-center">
+                    <i class="fas fa-shield-alt me-2"></i>
+                    <h2 class="mb-0">File Security</h2>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        This tool allows you to securely encrypt and decrypt your files using AES-256 encryption. Remember to keep your password safe - it cannot be recovered!
+                    </div>
+                    
+                    {% if error %}
+                    <div class="alert alert-danger mb-4">
+                        <i class="fas fa-exclamation-triangle me-2"></i> {{ error }}
+                    </div>
+                    {% endif %}
+                    
+                    {% if success %}
+                    <div class="alert alert-success mb-4">
+                        <i class="fas fa-check-circle me-2"></i> {{ success }}
+                    </div>
+                    {% endif %}
+                    
+                    <form method="POST" enctype="multipart/form-data" id="file-crypto-form">
+                        {{ form.hidden_tag() }}
+                        
+                        <!-- Replace toggle with buttons -->
+                        <div class="d-flex justify-content-between">
+                            {{ form.operation(class="operation-hidden") }}
+                            <button type="button" id="encrypt-btn" class="btn operation-btn active">
+                                <i class="fas fa-lock me-2"></i>Encrypt File
+                            </button>
+                            <button type="button" id="decrypt-btn" class="btn operation-btn">
+                                <i class="fas fa-unlock me-2"></i>Decrypt File
+                            </button>
+                        </div>
+                        
+                        <div class="file-upload-area" id="dropzone">
+                            <i class="fas fa-file-upload"></i>
+                            <h4>Drop your file here or click to browse</h4>
+                            <p>Files are processed securely</p>
+                            {{ form.file(class="custom-file-input", id="file-input") }}
+                            
+                            <div class="selected-file" id="selected-file-display">
+                                <i class="fas fa-file me-2"></i>
+                                <span id="file-name">No file selected</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="password" class="form-label fw-bold">Security Password</label>
+                            <div class="password-input">
+                                {{ form.password(class="form-control", placeholder="Enter a strong password", id="password-input") }}
+                                <i class="fas fa-eye toggle-password" id="toggle-password"></i>
+                            </div>
+                            <div class="form-text">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Use a strong password that you will remember. This password will be needed to decrypt your file.
+                            </div>
+                            {% if form.password.errors %}
+                                <div class="alert alert-danger mt-2">
+                                    {% for error in form.password.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            {{ form.submit(class="btn btn-primary btn-process", id="submit-btn") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            {% if recent_activities %}
+            <div class="card mt-4">
+                <div class="card-header d-flex align-items-center">
+                    <i class="fas fa-history me-2"></i>
+                    <h3 class="mb-0">Recent Activities</h3>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Action</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for activity in recent_activities %}
+                                <tr>
+                                    <td>
+                                        <i class="fas {% if 'encrypted' in activity.action %}fa-lock text-success{% else %}fa-unlock text-primary{% endif %} me-2"></i>
+                                        {{ activity.action }}
+                                    </td>
+                                    <td>{{ activity.local_time.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card security-card">
+                <div class="card-header">
+                    <h3 class="mb-0">
+                        <i class="fas fa-shield-alt me-2"></i>Security Information
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="security-item">
+                        <i class="fas fa-check-circle"></i>
+                        <div>
+                            <strong>Military-Grade Encryption</strong>
+                            <p>Your files are secured with AES-256 encryption, the same standard used by governments and military.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="security-item">
+                        <i class="fas fa-check-circle"></i>
+                        <div>
+                            <strong>Strong Key Derivation</strong>
+                            <p>Your password is processed through 100,000 iterations of PBKDF2 to create a secure encryption key.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="security-item">
+                        <i class="fas fa-check-circle"></i>
+                        <div>
+                            <strong>Unique Salt Per File</strong>
+                            <p>Each file is encrypted with a unique salt, enhancing security even with the same password.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="security-item">
+                        <i class="fas fa-check-circle"></i>
+                        <div>
+                            <strong>No Storage</strong>
+                            <p>Your files and passwords are processed on the server but never permanently stored.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning mt-3">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Important:</strong> Make sure to remember your password! There is no way to recover your encrypted files if you forget it.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // File input handling
+    const fileInput = document.getElementById('file-input');
+    const dropzone = document.getElementById('dropzone');
+    const fileDisplay = document.getElementById('selected-file-display');
+    const fileName = document.getElementById('file-name');
+    const submitButton = document.getElementById('submit-btn');
+    const cryptoForm = document.getElementById('file-crypto-form');
+    
+    // Operation buttons
+    const encryptBtn = document.getElementById('encrypt-btn');
+    const decryptBtn = document.getElementById('decrypt-btn');
+    const operationRadios = document.querySelectorAll('input[name="operation"]');
+    
+    // Set active operation button and radio
+    function setOperation(operation) {
+        if (operation === 'encrypt') {
+            encryptBtn.classList.add('active');
+            decryptBtn.classList.remove('active');
+            submitButton.value = 'Encrypt File';
+            submitButton.innerHTML = '<i class="fas fa-lock me-2"></i>Encrypt File';
+        } else {
+            decryptBtn.classList.add('active');
+            encryptBtn.classList.remove('active');
+            submitButton.value = 'Decrypt File';
+            submitButton.innerHTML = '<i class="fas fa-unlock me-2"></i>Decrypt File';
+        }
+        
+        // Set the appropriate radio button
+        operationRadios.forEach(radio => {
+            radio.checked = (radio.value === operation);
+        });
+    }
+    
+    // Button click handlers
+    encryptBtn.addEventListener('click', function() {
+        setOperation('encrypt');
+    });
+    
+    decryptBtn.addEventListener('click', function() {
+        setOperation('decrypt');
+    });
+    
+    // Initial setup
+    const initialOperation = "{{ form.operation.data or 'encrypt' }}";
+    setOperation(initialOperation);
+    
+    // Upload by click
+    dropzone.addEventListener('click', function() {
+        fileInput.click();
+    });
+    
+    // Display selected file
+    fileInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            fileName.textContent = this.files[0].name;
+            fileDisplay.style.display = 'block';
+        } else {
+            fileName.textContent = 'No file selected';
+            fileDisplay.style.display = 'none';
+        }
+    });
+    
+    // Drag and drop handling
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropzone.addEventListener(eventName, preventDefaults, false);
+    });
+    
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropzone.addEventListener(eventName, highlight, false);
+    });
+    
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropzone.addEventListener(eventName, unhighlight, false);
+    });
+    
+    function highlight() {
+        dropzone.classList.add('dragover');
+    }
+    
+    function unhighlight() {
+        dropzone.classList.remove('dragover');
+    }
+    
+    dropzone.addEventListener('drop', handleDrop, false);
+    
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        fileInput.files = files;
+        
+        if (files.length > 0) {
+            fileName.textContent = files[0].name;
+            fileDisplay.style.display = 'block';
+        }
+    }
+    
+    // Toggle password visibility
+    const togglePassword = document.getElementById('toggle-password');
+    const passwordInput = document.getElementById('password-input');
+    
+    togglePassword.addEventListener('click', function() {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        this.classList.toggle('fa-eye');
+        this.classList.toggle('fa-eye-slash');
+    });
+    
+    // Form submission handling
+    cryptoForm.addEventListener('submit', function() {
+        // Display loading state on button
+        submitButton.classList.add('processing');
+        submitButton.disabled = true;
+        submitButton.innerHTML = `<i class="fas fa-spinner spinner"></i> Processing...`;
+        
+        // Form will submit normally after this
+    });
+});
+</script>
+{% endblock %} 

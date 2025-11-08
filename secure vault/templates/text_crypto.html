@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Secure Vault - Text Encryption/Decryption{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="mb-0">
+                    <i class="fas fa-lock me-2"></i>Text Encryption & Decryption
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    This tool allows you to encrypt and decrypt text using AES-256 encryption. The encryption is password-based, so you'll need to remember your password to decrypt the text later.
+                </div>
+                
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Select Operation</label>
+                        <div class="d-flex">
+                            <div class="form-check me-4">
+                                {{ form.operation(class="form-check-input", id="encrypt", value="encrypt") }}
+                                <label class="form-check-label" for="encrypt">Encrypt</label>
+                            </div>
+                            <div class="form-check">
+                                {{ form.operation(class="form-check-input", id="decrypt", value="decrypt") }}
+                                <label class="form-check-label" for="decrypt">Decrypt</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.text.label(class="form-label") }}
+                        {{ form.text(class="form-control", placeholder="Enter text to encrypt or encrypted text to decrypt") }}
+                        {% if form.text.errors %}
+                            <div class="alert alert-danger mt-2">
+                                {% for error in form.text.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.password.label(class="form-label") }}
+                        {{ form.password(class="form-control", placeholder="Enter your encryption/decryption password") }}
+                        <div class="form-text">
+                            {{ form.password.description }}
+                        </div>
+                        {% if form.password.errors %}
+                            <div class="alert alert-danger mt-2">
+                                {% for error in form.password.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+                
+                {% if result %}
+                <div class="mt-4">
+                    <h4>Result:</h4>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="input-group">
+                                <textarea id="result" class="form-control" rows="5" readonly>{{ result }}</textarea>
+                                <button class="btn btn-outline-secondary" type="button" onclick="copyResult()">
+                                    <i class="fas fa-copy"></i> Copy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if error %}
+                <div class="alert alert-danger mt-4">
+                    <i class="fas fa-exclamation-triangle me-2"></i> {{ error }}
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-shield-alt me-2"></i>Security Information
+                </h3>
+            </div>
+            <div class="card-body">
+                <h5>How Your Text Is Protected:</h5>
+                <ul>
+                    <li><strong>Encryption Algorithm:</strong> AES-256-CBC, a military-grade encryption algorithm.</li>
+                    <li><strong>Password-Based:</strong> Your text is encrypted with a key derived from your password using PBKDF2 with 100,000 iterations.</li>
+                    <li><strong>Secure Salt:</strong> A unique salt is generated for each encryption to enhance security.</li>
+                    <li><strong>Client-Side Security:</strong> Remember that your encrypted text and password are never stored on the server.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyResult() {
+    var resultElement = document.getElementById('result');
+    resultElement.select();
+    document.execCommand('copy');
+    alert('Result copied to clipboard!');
+}
+
+// Fix the radio button selection
+document.addEventListener('DOMContentLoaded', function() {
+    var radios = document.querySelectorAll('input[name="operation"]');
+    var operation = "{{ form.operation.data or 'encrypt' }}";
+    
+    for (var i = 0; i < radios.length; i++) {
+        if (radios[i].value === operation) {
+            radios[i].checked = true;
+        } else {
+            radios[i].checked = false;
+        }
+    }
+});
+</script>
+{% endblock %} 
